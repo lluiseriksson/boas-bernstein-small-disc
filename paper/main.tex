@@ -1,0 +1,356 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{conjecture}[theorem]{Conjecture}
+
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\T}{\mathbb{T}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\re}{\operatorname{Re}}
+\newcommand{\im}{\operatorname{Im}}
+
+\title[Boas's problem for $k<1$]{Boas's Bernstein problem for polynomials without zeros in a disc of radius $k<1$: Govil's bound fails for every degree and every radius, and the exact small radius asymptotics}
+\author{Lluis Eriksson}
+\date{}
+
+\raggedbottom
+\begin{document}
+
+\begin{abstract}
+For $0<k<1$ and $n\ge 1$ let $C(n,k)$ be the smallest constant with $\max_{\abs{z}=1}\abs{P'(z)}\le C(n,k)\max_{\abs{z}=1}\abs{P(z)}$ for every complex polynomial $P$ of degree at most $n$ without zeros in $\abs{z}<k$. Determining $C(n,k)$ is a problem of R.~P.~Boas. Malik settled the case $k\ge 1$ in 1969, and the case $k<1$ is still listed as open. For a long time the answer $n/(1+k^n)$, attained by $z^n+k^n$, was believed to be correct. A single example of E.~B.~Saff showed that this belief fails, and Govil proved the bound under an additional hypothesis. We prove three things. First, $C(n,k)>n/(1+k^n)$ for every $n\ge 2$ and every $0<k<1$: an explicit first order deformation of $z^n+k^n$ raises the ratio, so Govil's polynomial is not even a local maximiser. Second, we determine the exact behaviour as $k\to 0$:
+\[
+C(n,k)=n-\frac{2n}{n+2}\,k^n+o(k^n),
+\]
+whereas $z^n+k^n$ gives $n-nk^n+O(k^{2n})$. The upper bound follows from the Frappier, Rahman and Ruscheweyh refinement of Bernstein's inequality. The lower bound comes from explicit polynomials $z^n+k^n\bigl(2\alpha(z^{n-1}+z)-\alpha^2z^2-1-5k\bigr)$ with $\alpha=n/(n+2)$, obtained from a Fej\'er and Riesz least squares problem. Third, for $n=2$ we compute in closed form the best constant within the extremal family suggested by numerics. We also certify, in exact rational arithmetic, lower bounds for $C(n,k)$ for $2\le n\le 6$. Finally we show that the natural scaling monotonicity of $rM(P',r)/M(P,r)$ fails for a quartic. Every computational claim is checked in exact rational arithmetic, at 50 digits, and in part in Lean~4.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+For a polynomial $P$ write $\norm{P}=\max_{\abs{z}=1}\abs{P(z)}$ and $M(P,r)=\max_{\abs{z}=r}\abs{P(z)}$. Bernstein's inequality states $\norm{P'}\le n\norm{P}$ for $\deg P\le n$, with equality only for $P=\lambda z^n$. Erd\H{o}s conjectured and Lax proved \cite{Lax} that $\norm{P'}\le \tfrac n2\norm{P}$ when $P$ has no zeros in the open unit disc. R.~P.~Boas asked for the analogue when $P$ has no zeros in $\abs{z}<k$; see \cite{GulzarKumarBhat,SinghDeviChanam,ThoudamSinghaChanam}. Define
+\[
+C(n,k)=\sup\Bigl\{\frac{\norm{P'}}{\norm{P}}:\ 0\ne P,\ \deg P\le n,\ P(z)\ne 0 \text{ for } \abs{z}<k\Bigr\}.
+\]
+Malik \cite{Malik} proved $C(n,k)=n/(1+k)$ for $k\ge 1$, with equality for $(z+k)^n$. For $0<k<1$ the problem is open. The survey type introductions of \cite{SinghDeviChanam} and \cite{ThoudamSinghaChanam} state that ``for quite some time, it was believed'' that
+\begin{equation}\label{eq:belief}
+\norm{P'}\le \frac{n}{1+k^n}\,\norm{P}\qquad(0<k\le 1),
+\end{equation}
+which is attained by $P(z)=z^n+k^n$, ``until E.~B.~Saff gave'' a quadratic counterexample, and that ``this problem is still open'' \cite{ThoudamSinghaChanam}; see also \cite[Section~1]{GulzarKumarBhat}, where the problem is said to ``still remain open''. Govil \cite{Govil1980} proved \eqref{eq:belief} under the extra hypothesis that $\abs{P'}$ and $\abs{Q'}$, $Q(z)=z^n\overline{P(1/\bar z)}$, attain their maxima on $\abs{z}=1$ at the same point. Many refinements of \eqref{eq:belief} under similar hypotheses have appeared since.
+
+\subsection*{Main results}
+
+\begin{theorem}[Govil's bound fails everywhere]\label{thm:A}
+For every $n\ge 2$ and every $0<k<1$,
+\[
+C(n,k)>\frac{n}{1+k^n}.
+\]
+More precisely, let $\theta_0\in\{\pi(2l+1)/n\}$ maximise $s_*=\sin\theta_0>0$, fix $\gamma$ with
+\[
+\frac{k+k^{n-1}}{1+k^n}\,s_*<\gamma<s_*,
+\]
+and put $R(z)=-\gamma(z^n-1)+i(z+z^{n-1})$. Then for all sufficiently small $\varepsilon>0$ the polynomial $P_\varepsilon=z^n+k^n+\varepsilon R$ has all its zeros in $\abs{z}>k$ and $\norm{P_\varepsilon'}/\norm{P_\varepsilon}>n/(1+k^n)$. In particular $z^n+k^n$ is not a local maximiser of $\norm{P'}/\norm{P}$ in the admissible class.
+\end{theorem}
+
+For $n=1$ there is nothing to improve: $C(1,k)=1/(1+k)$ (Remark~\ref{rem:n1}). Previously one counterexample to \eqref{eq:belief} was known, at a single pair $(n,k)$. Theorem~\ref{thm:A} shows that \eqref{eq:belief} fails at every $(n,k)$ with $n\ge 2$ and $0<k<1$.
+
+The next theorem pins down the first order behaviour of $C(n,k)$ at small radii. Let
+\[
+c_1(n)=\frac{2n}{n+2},\qquad \alpha=\alpha_n=\frac{n}{n+2}.
+\]
+The number $c_1(n)$ is the best constant in the refinement $\norm{P'}+c_1(n)\abs{P(0)}\le n\norm{P}$ of Bernstein's inequality due to Frappier, Rahman and Ruscheweyh \cite{FRR}, see also \cite{Ruscheweyh,Frappier2004}.
+
+\begin{theorem}[Exact small radius asymptotics]\label{thm:B}
+Let $n\ge 2$ and $0<k<1$.
+\begin{enumerate}
+\item[(i)] Every polynomial $P(z)=\sum_{j=0}^n a_jz^j$ without zeros in $\abs{z}<k$ satisfies
+\[
+\norm{P'}\le n\norm{P}-\frac{2n}{n+2}\,k^n\abs{a_n}.
+\]
+\item[(ii)] For $n\ge 4$ let
+\[
+P_{n,k}(z)=z^n+k^n\bigl(2\alpha z^{n-1}+2\alpha z-\alpha^2z^2-1-5k\bigr),
+\]
+for $n=3$ the same formula (the terms $2\alpha z^{n-1}$ and $-\alpha^2z^2$ then combine), and $P_{2,k}(z)=z^2+2k^2z-(1+5k)k^2$. Then $P_{n,k}$ has all its zeros in $\abs{z}>k$, and
+\[
+\frac{\norm{P_{n,k}'}}{\norm{P_{n,k}}}\ \ge\ \frac{n+k^nG_n}{1+k^n(t_n+5k)+\tfrac12k^{2n}F_n^2}\ \ge\ n-\frac{2n}{n+2}k^n-5nk^{n+1}-E_nk^{2n},
+\]
+where $t_n,G_n,F_n,E_n$ are explicit constants (Section~\ref{sec:B}) with $nt_n-G_n=2n/(n+2)$.
+\item[(iii)] Consequently
+\[
+\lim_{k\to 0^+}\frac{n-C(n,k)}{k^n}=\frac{2n}{n+2}.
+\]
+\end{enumerate}
+\end{theorem}
+
+The polynomial $z^n+k^n$ has deficit $n-n/(1+k^n)=nk^n+O(k^{2n})$. So the true deficit is smaller by the factor $2/(n+2)$ in the limit. Note also that the zero constraint enters (i) only through $\abs{a_0}\ge k^n\abs{a_n}$. Thus, to first order, ``no zeros in $\abs{z}<k$'' behaves like the much weaker constraint $\abs{P(0)}\ge k^n\abs{a_n}$.
+
+For $n=2$ the numerical extremals have a zero on the circle $\abs{z}=k$ and a second real zero on the opposite side.
+
+\begin{proposition}[The quadratic family]\label{prop:n2}
+For $0<k<1$ and $a\ge k$ let $P_a(z)=(z+k)(z-a)$. If $\abs{(a-k)(1-ak)}\le 4ak$ then
+\[
+\norm{P_a}=\frac{(a+k)(1+ak)}{2\sqrt{ak}},\qquad \frac{\norm{P_a'}}{\norm{P_a}}=\frac{2(2+a-k)\sqrt{ak}}{(a+k)(1+ak)}.
+\]
+The maximum $\Gamma(k)$ of $\norm{P_a'}/\norm{P_a}$ over $a\ge k$ is attained at the root $a_*(k)>k$ of
+\[
+ka^3+(6k-4k^2-1)a^2+(2-4k+2k^2-k^3)a+k^2-2k=0,
+\]
+and $C(2,k)\ge\Gamma(k)>2/(1+k^2)$. Numerically, $\Gamma(k)=2-k^2-2k^3+O(k^4)$ as $k\to 0$, in agreement with Theorem~\ref{thm:B} since $c_1(2)=1$, and $\Gamma(k)=2/(1+k^2)+\tfrac18(1-k)^4+O((1-k)^5)$ as $k\to 1$.
+\end{proposition}
+
+Global optimisation over all complex quadratics (Section~\ref{sec:n2}) reproduces $\Gamma(k)$ to all digits computed, which leads to the following conjecture.
+
+\begin{conjecture}\label{conj:n2}
+$C(2,k)=\Gamma(k)$ for every $0<k<1$.
+\end{conjecture}
+
+Section~\ref{sec:n2} proves a step towards the conjecture: an ellipse rotation lemma showing that, for prescribed $\abs{P'(1)}$ and prescribed $\abs{P(0)}$, the maximum modulus of a monic quadratic is smallest when $P(0)$ is a negative real multiple of the appropriate phase. Section~\ref{sec:table} gives exact rational certificates of lower bounds for $C(n,k)$ for $2\le n\le 6$ and $k\in\{1/5,2/5,1/2,3/5,4/5\}$. Section~\ref{sec:mono} explains why scaling arguments are of limited use. The function $r\mapsto rM(P',r)/M(P,r)$, which would control what happens when all zeros are shrunk towards the origin, is not monotone in general: we certify a quartic for which it decreases from $r=1$ to $r=21/20$.
+
+\section{Preliminaries}
+
+\begin{lemma}[Elementary facts]\label{lem:basic}
+(a) $k\mapsto C(n,k)$ is nonincreasing, $n/(1+k^n)\le C(n,k)\le n$, and the supremum defining $C(n,k)$ is attained.
+(b) If $C(n,k)>n-1$ then every extremal polynomial has degree exactly $n$.
+\end{lemma}
+
+\begin{proof}
+(a) The admissible class shrinks as $k$ grows. The lower bound is $z^n+k^n$, the upper bound is Bernstein's inequality. Normalise $\norm{P}=1$. The coefficients then lie in a compact set, both norms are continuous in the coefficients, and the zero condition is closed under limits of polynomials of degree at most $n$ by Hurwitz's theorem (a nonzero limit has no zeros in $\abs{z}<k$). (b) If $\deg P=d<n$ then $\norm{P'}\le d\norm{P}\le (n-1)\norm{P}$.
+\end{proof}
+
+\begin{remark}\label{rem:n1}
+For $n=1$ and $P=c(z-\zeta)$ with $\abs{\zeta}\ge k$ we have $\norm{P'}/\norm{P}=1/(1+\abs{\zeta})\le 1/(1+k)$. Hence $C(1,k)=1/(1+k)=n/(1+k^n)$, and Theorem~\ref{thm:A} genuinely needs $n\ge 2$.
+\end{remark}
+
+\begin{lemma}[Schur and Cohn]\label{lem:schur}
+Let $q(z)=\sum_{j=0}^d a_jz^j$ with $q(0)\ne 0$ and $q^*(z)=z^d\overline{q(1/\bar z)}$. Then all zeros of $q$ lie in $\abs{z}>1$ if and only if $\abs{a_0}>\abs{a_d}$ and $Tq=\overline{a_0}\,q-a_d\,q^*$, a polynomial of degree at most $d-1$, has all its zeros in $\abs{z}>1$. (For $d=0$ the condition is $q\ne 0$.)
+\end{lemma}
+
+\begin{proof}
+If all zeros of $q$ lie in $\abs{z}>1$ then $\abs{a_0}=\abs{a_d}\prod\abs{\zeta_j}>\abs{a_d}$, and on $\abs{z}=1$ we have $\abs{a_dq^*}=\abs{a_d}\abs{q}<\abs{a_0}\abs{q}$ with $q\ne 0$. By Rouch\'e's theorem $Tq$ has no zeros in $\abs{z}\le 1$. Conversely, suppose $\abs{a_0}>\abs{a_d}$ and $Tq$ has no zeros in $\abs{z}\le 1$. If $q(z_0)=0$ with $\abs{z_0}=1$ then also $q^*(z_0)=0$, hence $Tq(z_0)=0$, which is impossible. So $q\ne 0$ on the circle and Rouch\'e's theorem applies as before. The coefficient of $z^d$ in $Tq$ is $\overline{a_0}a_d-a_d\overline{a_0}=0$.
+\end{proof}
+
+Applied to $q(z)=P(kz)$ with $k$ rational, Lemma~\ref{lem:schur} decides in finitely many exact operations over $\mathbb{Q}(i)$ whether all zeros of $P$ lie in $\abs{z}>k$.
+
+\section{Proof of Theorem~\ref{thm:A}}\label{sec:A}
+
+Fix $n\ge 2$ and $0<k<1$. Let $P_0(z)=z^n+k^n$, whose zeros $\zeta_l=ke^{i\varphi_l}$, $\varphi_l=\pi(2l+1)/n$, are simple and lie on $\abs{z}=k$. On $\abs{z}=1$ we have $\abs{P_0'}\equiv n$ and
+\[
+\abs{P_0(e^{i\theta})}^2=1+k^{2n}+2k^n\cos n\theta ,
+\]
+with maximum $(1+k^n)^2$ attained exactly at $\theta\in\{2\pi l/n\}$. The admissible range for $\gamma$ is nonempty because
+\begin{equation}\label{eq:key}
+(1+k^n)-(k+k^{n-1})=(1-k)(1-k^{n-1})>0 .
+\end{equation}
+(In Lean this is \texttt{theoremA\_margin}, in integer form for $k=p/q$.)
+
+\begin{lemma}[The maximum of $\abs{P_\varepsilon}$ moves only to second order]\label{lem:max}
+There is $K=K(n,k,\gamma)$ with $\norm{P_\varepsilon}\le 1+k^n+K\varepsilon^2$ for $0\le\varepsilon\le 1$.
+\end{lemma}
+
+\begin{proof}
+On the circle write $\abs{P_\varepsilon}^2=f+\varepsilon g+\varepsilon^2h$ with $f=\abs{P_0}^2$, $g=2\re(\overline{P_0}R)$, $h=\abs{R}^2\le B$. At $w=e^{2\pi il/n}$ we have $P_0(w)=1+k^n\in\R$ and $R(w)=i(w+\bar w)=2i\re w\in i\R$, so $g(w)=0$. Let $L=\max\abs{g'}$ and let $\delta(\theta)$ be the distance from $\theta$ to the set $\{2\pi l/n\}$. Then $g\le L\delta$ and, using $1-\cos x\ge 2x^2/\pi^2$ for $\abs{x}\le\pi$,
+\[
+f=(1+k^n)^2-2k^n(1-\cos n\theta)\le (1+k^n)^2-\frac{4k^nn^2}{\pi^2}\delta^2 .
+\]
+Maximising $-a\delta^2+\varepsilon L\delta$ over $\delta$ gives $\abs{P_\varepsilon}^2\le(1+k^n)^2+\varepsilon^2\bigl(\pi^2L^2/(16k^nn^2)+B\bigr)$, and the claim follows.
+\end{proof}
+
+\begin{lemma}[The zeros move outward]\label{lem:zeros}
+For $\varepsilon>0$ small, all zeros of $P_\varepsilon$ lie in $\abs{z}>k$.
+\end{lemma}
+
+\begin{proof}
+The leading coefficient $1-\varepsilon\gamma$ does not vanish, and the $n$ simple zeros $\zeta_l(\varepsilon)$ depend analytically on $\varepsilon$, with $\zeta_l'(0)=-R(\zeta_l)/P_0'(\zeta_l)$. Since $\zeta_l^{n-1}=-k^n/\zeta_l$,
+\[
+\frac{d}{d\varepsilon}\abs{\zeta_l}^2\Big|_{\varepsilon=0}=-2\re\frac{\overline{\zeta_l}R(\zeta_l)}{n\zeta_l^{n-1}}=\frac{2k^{2-n}}{n}\re R(\zeta_l).
+\]
+Now $\zeta_l^n=-k^n$ and $\zeta_l^{n-1}=-k^{n-1}e^{-i\varphi_l}$, so
+\[
+\re R(\zeta_l)=\gamma(1+k^n)-\im(\zeta_l+\zeta_l^{n-1})=\gamma(1+k^n)-(k+k^{n-1})\sin\varphi_l\ \ge\ \gamma(1+k^n)-(k+k^{n-1})s_*>0
+\]
+by the choice of $\gamma$. Hence every $\abs{\zeta_l(\varepsilon)}$ increases strictly for small $\varepsilon>0$.
+\end{proof}
+
+\begin{lemma}[First order gain]\label{lem:gain}
+With $z_0=e^{i\theta_0}$ one has, exactly, $\abs{P_\varepsilon'(z_0)}\ge n+\varepsilon n(s_*-\gamma)$.
+\end{lemma}
+
+\begin{proof}
+Since $P_0'(z_0)=nz_0^{n-1}$, we have $\abs{P_\varepsilon'(z_0)}\ge\re\bigl(\overline{z_0}^{\,n-1}P_\varepsilon'(z_0)\bigr)=n+\varepsilon\re\bigl(\overline{z_0}^{\,n-1}R'(z_0)\bigr)$. From $R'(z)=-\gamma nz^{n-1}+i\bigl(1+(n-1)z^{n-2}\bigr)$,
+\[
+\re\bigl(\overline{z_0}^{\,n-1}R'(z_0)\bigr)=-\gamma n+\sin\bigl((n-1)\theta_0\bigr)+(n-1)\sin\theta_0=n(s_*-\gamma),
+\]
+because $n\theta_0\equiv\pi\pmod{2\pi}$ gives $\sin((n-1)\theta_0)=\sin(\pi-\theta_0)=\sin\theta_0$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:A}]
+By Lemmas~\ref{lem:max} and~\ref{lem:gain}, $\norm{P_\varepsilon'}/\norm{P_\varepsilon}\ge\bigl(n+\varepsilon n(s_*-\gamma)\bigr)/(1+k^n+K\varepsilon^2)$, which exceeds $n/(1+k^n)$ for $0<\varepsilon<(1+k^n)(s_*-\gamma)/K$. By Lemma~\ref{lem:zeros}, $P_\varepsilon$ is admissible for small $\varepsilon>0$.
+\end{proof}
+
+\begin{remark}
+The proof gives $C(n,k)-n/(1+k^n)\ge c(n,k)>0$ with an explicit, though small, $c(n,k)$. The certified instances in Section~\ref{sec:table} (file \texttt{theoremA\_witnesses.json}) realise Theorem~\ref{thm:A} with exact rational data for $2\le n\le 8$ and $k\in\{1/5,1/2,4/5\}$.
+\end{remark}
+
+\section{Proof of Theorem~\ref{thm:B}}\label{sec:B}
+
+\subsection{The upper bound}
+Let $P$ be admissible of degree at most $n$. If $a_n=0$, (i) is Bernstein's inequality. Otherwise $\abs{a_0}=\abs{a_n}\prod_j\abs{\zeta_j}\ge k^n\abs{a_n}$, and the inequality of Frappier, Rahman and Ruscheweyh \cite[p.~70]{FRR}, \cite[p.~125]{Ruscheweyh}, as stated in \cite[(1.3)]{Frappier2004},
+\begin{equation}\label{eq:FRR}
+\norm{P'}+\frac{2n}{n+2}\abs{P(0)}\le n\norm{P}\qquad(\deg P\le n,\ n\ge 2),
+\end{equation}
+gives (i).
+
+\subsection{Where the extremal polynomials come from}
+Write an admissible near extremal polynomial as $P(z)=z^n\bigl(1+\sum_{m=1}^n\sigma_m\bar z^m\bigr)$ on $\abs{z}=1$, with small $\sigma_m$. To first order in $\sigma$,
+\[
+\frac{\norm{P'}}{\norm{P}}\approx n-\Bigl(n\max_\theta T(\theta)-\max_\theta \re\sum_{m=1}^{n-1}(n-m)\sigma_me^{-im\theta}\Bigr),\qquad T(\theta)=\re\sum_{m=1}^n\sigma_me^{-im\theta}.
+\]
+Take $\sigma_n=-1$ (in units of $k^n$) and real $\sigma_m=\tau_m$, and evaluate the second maximum at $\theta=0$. This leads to the linear problem of minimising $nt-G$, with $G=\sum_{m<n}(n-m)\tau_m$, subject to $T(\theta)=\sum_{m<n}\tau_m\cos m\theta-\cos n\theta\le t$. By the Fej\'er and Riesz theorem, write $t-T=\abs{h(e^{i\theta})}^2$ with $h(z)=\sum_{j=0}^nh_jz^j$ real. Comparing the coefficients of $\cos n\theta$ gives $h_0h_n=\tfrac12$. A short computation then shows that the objective equals
+\[
+nt-G=\sum_{\abs{m}<n}(n-\abs{m})\sum_jh_{j+m}h_j=\norm{h\,D_n}_{L^2(\T)}^2,\qquad D_n(z)=1+z+\dots+z^{n-1}.
+\]
+Minimising this least squares functional with $h_0=h_n=1/\sqrt2$ leads to the normal equations, whose solution is
+\begin{equation}\label{eq:h}
+h(z)=\frac{1}{\sqrt2}\Bigl(1+z^n-\frac{n}{n+2}\,(z+z^{n-1})\Bigr),\qquad \norm{hD_n}_2^2=\frac{2n}{n+2}.
+\end{equation}
+The verifier checks the normal equations and the value exactly for $2\le n\le 60$; Lean checks the value for all $n$ (\texttt{frr\_value}). Expanding $\abs{h}^2$ for $n\ge 4$ gives
+\[
+T(\theta)=2\alpha(\cos\theta+\cos(n-1)\theta)-\alpha^2\cos(n-2)\theta-\cos n\theta,\qquad t_n=\max T=1+\alpha^2,
+\]
+so $\tau_1=\tau_{n-1}=2\alpha$, $\tau_{n-2}=-\alpha^2$, $G_n=2n\alpha-2\alpha^2$ and $nt_n-G_n=n-2n\alpha+(n+2)\alpha^2=2n/(n+2)$. Only the inequality $T\le t_n$, which is $\abs{h}^2\ge 0$, is used below. (Equality $\max T=t_n$ also holds: otherwise $t_n$ could be lowered and the value would drop below $c_1(n)$, contradicting \eqref{eq:FRR}.) For $n=3$ the formula reads $\tau_1=2\alpha-\alpha^2$, $\tau_2=2\alpha$. For $n=2$ one has $T=2\cos\theta-\cos2\theta$, $t_2=3/2$, $G_2=2$.
+
+\subsection{The lower bound}
+Let $f(w)=\sum_{m<n}\tau_mw^m-w^n$, $F_n=1+\sum_m\abs{\tau_m}$, and $P_{n,k}$ as in Theorem~\ref{thm:B}, that is, $\bar z^nP_{n,k}(z)=1+k^nf(\bar z)-5k^{n+1}\bar z^n$ on $\abs{z}=1$.
+
+\emph{Zeros.} Put $S(w)=k^{-n}P_{n,k}(kw)=w^n-(1+5k)+2\alpha(k^{n-1}w^{n-1}+kw)-\alpha^2k^2w^2$ (for $n=2$: $S(w)=w^2-(1+5k)+2kw$). On $\abs{w}=1$, $\abs{w^n-(1+5k)}\ge 5k$, while the remaining terms are bounded by $(4\alpha+\alpha^2)k<5k$ (Lean: \texttt{rouche\_margin}). By Rouch\'e's theorem $S$ has as many zeros in $\abs{w}<1$ as $w^n-(1+5k)$, namely none, and none on $\abs{w}=1$. Hence all zeros of $P_{n,k}$ lie in $\abs{z}>k$.
+
+\emph{Norms.} $P_{n,k}'(1)=n+k^nG_n$, so $\norm{P_{n,k}'}\ge n+k^nG_n$. Since $\re f(e^{-i\theta})=T(\theta)\le t_n$ and $\abs{f}\le F_n$,
+\[
+\abs{1+k^nf}^2=1+2k^n\re f+k^{2n}\abs{f}^2\le\bigl(1+k^nt_n+\tfrac12k^{2n}F_n^2\bigr)^2 ,
+\]
+so $\norm{P_{n,k}}\le 1+k^n(t_n+5k)+\tfrac12k^{2n}F_n^2$. Using $1/x\ge 2-x$ for $x>0$ gives the second inequality of (ii) with $E_n=\tfrac n2F_n^2+G_n(t_n+5+\tfrac12F_n^2)$.
+
+\subsection{The limit}
+By (ii), $C(n,k)\ge n-c_1(n)k^n-O(k^{n+1})$. For the reverse inequality let $P_k$ be extremal with $\norm{P_k}=1$ (Lemma~\ref{lem:basic}). For small $k$, $C(n,k)>n-1$, so $\deg P_k=n$. Since $\norm{P_k'}=C(n,k)\to n$, every limit point $P_*$ of $(P_k)$ satisfies $\norm{P_*}=1$ and $\norm{P_*'}=n$, hence $P_*=\lambda z^n$ with $\abs{\lambda}=1$ by the equality case of Bernstein's inequality. Therefore $\abs{a_n(P_k)}\to 1$, and (i) gives $n-C(n,k)\ge c_1(n)k^n\abs{a_n(P_k)}=c_1(n)k^n(1+o(1))$. \qed
+
+\begin{remark}
+For $k\in\{1/20,1/10,1/5\}$ and $2\le n\le 8$ the verifier checks exactly that $P_{n,k}$ has its zeros in $\abs{z}>k$ (Lemma~\ref{lem:schur}), that $\norm{P_{n,k}}$ is at most the bound in (ii) (Sturm sequences, Section~\ref{sec:table}), and that $P'_{n,k}(1)=n+k^nG_n$. At $k=1/20$ the explicit bound of (ii) alone already exceeds $n/(1+k^n)$ for every $2\le n\le 8$.
+\end{remark}
+
+\section{The quadratic case}\label{sec:n2}
+
+\begin{proof}[Proof of Proposition~\ref{prop:n2}]
+Let $b=a-k$ and $c=-ak$, so $P_a(z)=z^2-bz+c$ up to the rotation $z\mapsto -z$, which changes neither norm. Then $\norm{P_a'}=2+b$. On $\abs{z}=1$, with $x=\cos\theta$,
+\[
+\abs{P_a(e^{i\theta})}^2=4cx^2+2b(1+c)x+b^2+(1-c)^2 ,
+\]
+a concave quadratic in $x$ because $c<0$. Its vertex $x_*=(a-k)(1-ak)/(4ak)$ lies in $[-1,1]$ exactly under the stated condition $\abs{(a-k)(1-ak)}\le 4ak$, and the vertex value is
+\[
+b^2+(1-c)^2-\frac{b^2(1+c)^2}{4c}=\frac{(a+k)^2(1+ak)^2}{4ak},
+\]
+an identity of polynomials checked exactly by the verifier (check Q1). Differentiating $\log$ of the ratio gives $-\mathrm{cubic}(a)/\bigl(a(a+k)(1+ak)(a-k+2)\bigr)$, which is check Q1$'$. The strict inequality $\Gamma(k)>2/(1+k^2)$ is Theorem~\ref{thm:A} for $n=2$ restricted to this family; it is also visible directly, since $a=k$ gives $2/(1+k^2)$ (then $P_a(z)=z^2-k^2$) and the derivative of the ratio at $a=k$ is positive. The asymptotic expansions were obtained from the cubic at 60 digits (layer (b)).
+\end{proof}
+
+The following lemma reduces Conjecture~\ref{conj:n2} on part of the parameter space.
+
+\begin{lemma}[Ellipse rotation]\label{lem:ellipse}
+Let $b\ge 0$, $\rho\ge 0$, $\psi\in\R$ and $E(\theta)=e^{i\theta}+b+\rho e^{i\psi}e^{-i\theta}$, so that $\abs{E(\theta)}=\abs{z^2+bz+\rho e^{i\psi}}$ for $z=e^{i\theta}$. Then $\max_\theta\abs{E(\theta)}\ge\max_\theta\abs{e^{i\theta}+b-\rho e^{-i\theta}}$.
+\end{lemma}
+
+\begin{proof}
+The curve $E$ is an ellipse centred at $b$ with semi axes $A=1+\rho$ along $u=e^{i\psi/2}$ and $B=\abs{1-\rho}$ along $iu$. Its farthest distance from $0$ is $\max_{\abs{e}=1}\bigl(b\langle 1,e\rangle+h(e)\bigr)$, where $h(e)=\bigl(A^2\langle u,e\rangle^2+B^2\langle iu,e\rangle^2\bigr)^{1/2}$ is the support function of the centred ellipse. For $\psi=\pi$ the major axis is perpendicular to the direction of the centre. Let $e_*$ be optimal in that case and let $\beta\in[0,\pi/2]$ be the angle between $e_*$ and the major axis, so that $\langle 1,e_*\rangle=\sin\beta$. For a general orientation, let $\phi\in[0,\pi/2]$ be the angle between the major axis and the centre direction (reduce by symmetry). If $\phi\ge\pi/2-2\beta$, take $e$ at angle $\phi+\beta-\pi/2\in[-\beta,\beta]$ from the major axis. Then $\langle 1,e\rangle=\sin\beta$ and $h(e)\ge h(e_*)$, because $h$ decreases with the angle from the major axis when $A\ge B$. Otherwise $\beta<\pi/4$, and $e$ equal to the major axis direction gives $\langle 1,e\rangle=\cos\phi>\sin2\beta\ge\sin\beta$ and $h(e)=A\ge h(e_*)$.
+\end{proof}
+
+By the Schur and Cohn criterion, the quadratic $z^2+bz+c$ has both zeros in $\abs{z}>k$ if and only if $\abs{c}>k^2$ and $\abs{c}^2-k^4>bk\abs{\bar c-k^2}$ (apply Lemma~\ref{lem:schur} to $k^2z^2+bkz+c$, for which $Tq=(\abs{c}^2-k^4)+bk(\bar c-k^2)z$); the closed condition $\abs{z}\ge k$ is the closure of this set. For $c=-\rho$ it reads $\rho>k(b+k)$. Lemma~\ref{lem:ellipse} therefore shows the following. If an admissible quadratic $z^2+bz+c$ with $b\ge 0$ has $\abs{c}\ge k(b+k)$, then its ratio is at most that of the admissible real quadratic $z^2+bz-\abs{c}$. Thus Conjecture~\ref{conj:n2} holds on the region $\abs{c}\ge k(b+k)$ as soon as the two variable problem $\max\{(2+b)/m(b,\rho):\rho\ge k(b+k)\}$ is maximised on the boundary $\rho=k(b+k)$, which our numerics confirm. The complementary region $\abs{c}<k(b+k)$ is the hard one: the supremum is approached on its boundary, and neither Lemma~\ref{lem:ellipse} nor the symmetric average $\tfrac12(\abs{P(e^{i\theta})}^2+\abs{P(e^{-i\theta})}^2)$, which depends on $c$ only through $\abs{c}$ and $\re c$, is sharp there.
+
+\emph{Numerical evidence.} Multistart optimisation over all complex quadratics with zeros in $\abs{z}\ge k$, for $k\in\{0.2,0.3,0.5,0.7,0.8\}$, returns real configurations $\{k,-a\}$ (up to rotation) and the value $\Gamma(k)$ to about $10^{-9}$; for example $C(2,1/2)\approx\Gamma(1/2)=1.609023254\ldots>1.6$.
+
+\section{Certified lower bounds}\label{sec:table}
+
+For each pair $(n,k)$ in Table~\ref{tab:certs} the file \texttt{certs/witnesses.json} contains a polynomial $P$ with Gaussian rational coefficients, a rational $U$ and a rational parameter $s_0$. The verifier checks in exact arithmetic that:
+\begin{enumerate}
+\item all zeros of $P$ lie in $\abs{z}>k$ (Lemma~\ref{lem:schur} applied to $P(kz)$);
+\item $\norm{P}^2<U$. With the rational parametrisation $z(s)=(1-s^2+2is)/(1+s^2)$ of $\T\setminus\{-1\}$, the polynomial $U(1+s^2)^{2n}-\abs{P(z(s))}^2(1+s^2)^{2n}\in\mathbb{Q}[s]$ has positive leading coefficient (this covers $z=-1$), is positive at $s=0$, and has no real root by Sturm's theorem;
+\item $\abs{P'(z(s_0))}^2/U>n^2/(1+k^n)^2$.
+\end{enumerate}
+Hence $C(n,k)\ge\abs{P'(z(s_0))}/\sqrt U>n/(1+k^n)$. The witnesses come from multistart numerical optimisation, so they are lower bounds and not claimed to be optimal; for $n\le 3$ they agree with the best values we found.
+
+\input{table}
+
+\section{Radial scaling is not monotone}\label{sec:mono}
+
+If $r\mapsto rM(P',r)/M(P,r)$ were nondecreasing on $[1,\infty)$ for every polynomial, then shrinking the zeros of an admissible polynomial towards the origin (that is, passing from $P(z)$ to $s^nP(z/s)$, $s<1$) would never decrease the ratio $\norm{P'}/\norm{P}$. Every extremal would then have a zero on $\abs{z}=k$, which is what the numerics show. Random tests support such a monotonicity, but it is false.
+
+\begin{proposition}\label{prop:mono}
+For the quartic $P$ with rational coefficients in \texttt{certs/monotone.json}, with zeros approximately $-0.003-0.146i$, $-0.162+4.493i$, $0.058+2.191i$, $0.1-6.588i$, one has
+\[
+1\cdot\frac{M(P',1)}{M(P,1)}\ >\ \frac{21}{20}\cdot\frac{M(P',21/20)}{M(P,21/20)}
+\]
+(numerically $1.4818543>1.4817904$).
+\end{proposition}
+
+\begin{proof}
+The verifier certifies $M(P,1)^2<U_1$ and $M(P',21/20)^2<V_2$ by Sturm sequences as in Section~\ref{sec:table}, evaluates $\abs{P'}$ at a rational point of $\abs{z}=1$ and $\abs{P}$ at a rational point of $\abs{z}=21/20$, and compares the resulting rational bounds exactly (check M1).
+\end{proof}
+
+\section{Verification}\label{sec:verif}
+
+The companion repository (MIT license)
+\begin{center}
+\url{https://github.com/lluiseriksson/boas-bernstein-small-disc}
+\end{center}
+contains five independent layers, all run by GitHub Actions.
+\begin{itemize}
+\item[(a)] \texttt{verify/verify\_zero\_float.py} and \texttt{verify/exactlib.py} use exact rational arithmetic only, and an AST audit confirms zero float literals, zero true divisions and zero power operators. This layer covers the algebra of Theorem~\ref{thm:B} for $2\le n\le 60$, the explicit polynomials $P_{n,k}$, 21 certified instances of Theorem~\ref{thm:A}, the table, Proposition~\ref{prop:mono}, and the identities of Proposition~\ref{prop:n2}.
+\item[(b)] \texttt{verify/hp\_check.py} is an independent 50 digit \texttt{mpmath} audit of the first order gain of Theorem~\ref{thm:A} for $2\le n\le 10$, the extremal trigonometric polynomial, the limit in Theorem~\ref{thm:B}(iii), the function $\Gamma$, and Proposition~\ref{prop:mono}.
+\item[(c)] \texttt{pytest -W error} runs with negative controls: Govil's polynomial lies on the boundary of the admissible class, the sharp bound $\norm{z^n+k^n}=1+k^n$ is accepted with any positive slack and rejected with any negative slack, and tampered certificates are rejected.
+\item[(d)] \texttt{lean/Boas.lean} uses Lean 4.36.0 with the core library only and is built with warnings as errors. Every axiom report lies within $\{\texttt{propext},\texttt{Quot.sound}\}$; there is no \texttt{sorry} and no \texttt{Classical.choice}.
+\item[(e)] This paper compiles with no warnings and no bad boxes.
+\end{itemize}
+
+\section{Open problems}
+
+The exact value of $C(n,k)$ for $0<k<1$ remains open for every $n\ge 2$. Our results suggest three concrete questions. (1) Prove Conjecture~\ref{conj:n2}; by Lemma~\ref{lem:ellipse} it remains to handle quadratics with $\abs{P(0)}<k(\abs{P'(0)}+k)$. (2) Determine the second order term in Theorem~\ref{thm:B}; for $n=2$ the conjectured value is $-2k^3$. (3) Near $k=1$, Govil's value $n/(1+k^n)$ seems to be correct to high order; for $n=2$ the excess appears to be $\tfrac18(1-k)^4$. Is $C(n,k)-n/(1+k^n)=O((1-k)^4)$ for every $n$?
+
+\begin{thebibliography}{99}
+
+\bibitem{FRR} C.~Frappier, Q.~I.~Rahman and St.~Ruscheweyh, New inequalities for polynomials, \emph{Trans. Amer. Math. Soc.} \textbf{288} (1985), 69-99.
+
+\bibitem{Frappier2004} C.~Frappier, Note on Bernstein's inequality for the third derivative of a polynomial, \emph{J. Inequal. Pure Appl. Math.} \textbf{5} (2004), no.~1, Article~7.
+
+\bibitem{Govil1973} N.~K.~Govil, On the derivative of a polynomial, \emph{Proc. Amer. Math. Soc.} \textbf{41} (1973), 543-546.
+
+\bibitem{Govil1980} N.~K.~Govil, On a theorem of S.~Bernstein, \emph{Proc. Nat. Acad. Sci. India} \textbf{50} (1980), 50-52.
+
+\bibitem{GulzarKumarBhat} S.~Gulzar, R.~Kumar and M.~A.~Bhat, On operators preserving inequalities between polynomials, arXiv:2411.19821 (2024).
+
+\bibitem{Lax} P.~D.~Lax, Proof of a conjecture of P.~Erd\H{o}s on the derivative of a polynomial, \emph{Bull. Amer. Math. Soc.} \textbf{50} (1944), 509-513.
+
+\bibitem{Malik} M.~A.~Malik, On the derivative of a polynomial, \emph{J. London Math. Soc. (2)} \textbf{1} (1969), 57-60.
+
+\bibitem{RahmanSchmeisser} Q.~I.~Rahman and G.~Schmeisser, \emph{Analytic Theory of Polynomials}, London Math. Soc. Monographs 26, Oxford University Press, 2002.
+
+\bibitem{Ruscheweyh} St.~Ruscheweyh, \emph{Convolutions in Geometric Function Theory}, Les Presses de l'Universit\'e de Montr\'eal, 1982.
+
+\bibitem{SinghDeviChanam} T.~B.~Singh, M.~T.~Devi and B.~Chanam, Sharpening of Bernstein and Tur\'an type inequalities for polynomials, \emph{J. Classical Anal.} \textbf{18} (2021), 137-148.
+
+\bibitem{ThoudamSinghaChanam} R.~Thoudam, N.~K.~Singha and B.~Chanam, Lower and upper bounds of integral mean estimate for polar derivative of a polynomial, \emph{Ann. Univ. Craiova Math. Comput. Sci. Ser.} \textbf{51} (2024), no.~2, 468-487.
+
+\end{thebibliography}
+
+\end{document}

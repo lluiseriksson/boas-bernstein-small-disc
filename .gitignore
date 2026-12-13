@@ -1,0 +1,8 @@
+__pycache__/
+*.aux
+*.log
+*.out
+.pytest_cache/
+lean/axioms.txt
+paper/build.log
+lean/version.txt
